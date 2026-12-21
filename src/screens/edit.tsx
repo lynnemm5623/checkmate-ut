@@ -8,6 +8,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { AppBar, Body, BottomBar, FrameContext, StatusBadge } from "@/components/shell"
 import { ContractViewer } from "@/components/contract-viewer"
+import { ContractImage } from "@/components/contract-image"
+import { CONTRACT_REGIONS, SAMPLE_CONTRACT_URL } from "@/contract"
 import { useStore } from "@/store"
 import { TimeInput } from "@/components/time-input"
 import { BREAK_OPTIONS, CHECK_REASON, FIELD_LABEL, PAYDAY_OPTIONS, WEEKDAYS, validate, type Conditions, type FieldKey } from "@/data"
@@ -59,9 +61,13 @@ export function EditScreen() {
           </button>
           {open && (
             <div className="px-3 pb-3">
-              <div className="relative h-56 overflow-auto rounded-lg bg-neutral-100">
-                <img src={state.attachment?.url} alt="근로계약서 원본" className="block w-[150%] max-w-none" />
-              </div>
+              {/* 수정하려는 항목이 기재된 위치를 처음부터 확대해서 보여 준다 (더미 계약서일 때) */}
+              <ContractImage
+                src={state.attachment?.url ?? ""}
+                alt="근로계약서 원본"
+                focus={state.attachment?.url === SAMPLE_CONTRACT_URL ? CONTRACT_REGIONS[key] : null}
+                className="h-56 rounded-lg"
+              />
               <Button variant="ghost" size="sm" className="mt-2 w-full" onClick={() => setViewer(true)}>
                 <Maximize2 /> 크게 보기
               </Button>

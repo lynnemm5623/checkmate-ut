@@ -75,5 +75,43 @@ function svg() {
 </svg>`
 }
 
-export const SAMPLE_CONTRACT_URL = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg())
+// ── 항목별 원본 위치 (뷰어 자동 확대용) ─────────────────────────────
+// 종이 좌표(위 svg()의 x, y)를 이미지 좌표로 바꾼다: translate(50 40) 후 (330,480) 기준 -1.2도 회전
+export const CONTRACT_SIZE = { width: 760, height: 1040 }
+
+export interface Region {
+  x: number
+  y: number
+  w: number
+  h: number
+}
+
+function paperToImage(x: number, y: number) {
+  const a = (-1.2 * Math.PI) / 180
+  const dx = x - 330
+  const dy = y - 480
+  return { x: 50 + 330 + dx * Math.cos(a) - dy * Math.sin(a), y: 40 + 480 + dx * Math.sin(a) + dy * Math.cos(a) }
+}
+
+// 종이 좌표의 사각형 → 회전을 반영해 모서리 네 점을 감싸는 이미지 좌표 사각형
+function paperRect(x1: number, y1: number, x2: number, y2: number): Region {
+  const pts = [paperToImage(x1, y1), paperToImage(x2, y1), paperToImage(x1, y2), paperToImage(x2, y2)]
+  const xs = pts.map((p) => p.x)
+  const ys = pts.map((p) => p.y)
+  const minX = Math.min(...xs)
+  const minY = Math.min(...ys)
+  return { x: minX, y: minY, w: Math.max(...xs) - minX, h: Math.max(...ys) - minY }
+}
+
+// 표: y 306~378 (머리행 306~340, 값 행 340~378), 열 경계 x 60 / 170 / 300 / 430 / 600
+// 임금: 시간급 기준선 y 484, 임금지급일 기준선 y 514 (글자 높이 약 15px)
+export const CONTRACT_REGIONS = {
+  wage: paperRect(60, 462, 300, 494), // "- 시간급: 10,320원"
+  days: paperRect(60, 306, 170, 378), // 근로일 칸
+  hours: paperRect(170, 306, 430, 378), // 시업·종업 시각 칸
+  breakTime: paperRect(430, 306, 600, 378), // 휴게시간 칸
+  payday: paperRect(60, 492, 330, 524), // "- 임금지급일: 매월 10일"
+} as const
+
+export const SAMPLE_CONTRACT_URL ="data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg())
 export const SAMPLE_CONTRACT_NAME = "IMG_2041.jpg"
