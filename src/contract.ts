@@ -113,5 +113,19 @@ export const CONTRACT_REGIONS = {
   payday: paperRect(60, 492, 330, 524), // "- 임금지급일: 매월 10일"
 } as const
 
+// ── 자동 추출된 텍스트 위치 (원본 보기 하이라이트용) ────────────────────
+// 위 svg()를 브라우저에서 그려 각 값 글자의 위치를 잰 종이 좌표(getStartPositionOfChar / getSubStringLength / getBBox)
+// 종이 그룹과 같은 transform(PAPER_TRANSFORM) 안에 그리면 기울기까지 원본과 맞는다
+export const PAPER_TRANSFORM = "translate(50 40) rotate(-1.2 330 480)"
+
+export const CONTRACT_HIGHLIGHTS: { key: string; x: number; y: number; w: number; h: number }[] = [
+  { key: "wage", x: 141, y: 468, w: 59.6, h: 19.3 }, // 10,320원
+  { key: "days", x: 72, y: 349.7, w: 67.8, h: 18.7 }, // 월 · 수 · 금
+  { key: "hours-start", x: 182, y: 349.7, w: 63.8, h: 18.7 }, // 18시 00분
+  { key: "hours-end", x: 312, y: 349.7, w: 63.8, h: 18.7 }, // 23시 00분
+  { key: "breakTime", x: 442, y: 351.7, w: 169.7, h: 16.7 }, // 20시 00분 ~ 20시 30분 (30분)
+  { key: "payday", x: 171, y: 498, w: 66.8, h: 19.3 }, // 매월 10일
+]
+
 export const SAMPLE_CONTRACT_URL ="data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg())
 export const SAMPLE_CONTRACT_NAME = "IMG_2041.jpg"

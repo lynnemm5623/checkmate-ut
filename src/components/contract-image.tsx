@@ -28,9 +28,11 @@ export const ContractImage = React.forwardRef<
     alt: string
     focus?: Region | null
     onZoomChange?: (percent: number) => void
+    /** 이미지 원본 좌표(px)로 그리는 SVG 내용. 이미지 위 별도 레이어에 그려져 이동·확대를 함께 따라간다 */
+    overlay?: React.ReactNode
     className?: string
   }
->(function ContractImage({ src, alt, focus, onZoomChange, className }, ref) {
+>(function ContractImage({ src, alt, focus, onZoomChange, overlay, className }, ref) {
   const box = React.useRef<HTMLDivElement>(null)
   const [natural, setNatural] = React.useState<{ w: number; h: number } | null>(null)
   const [size, setSize] = React.useState<{ w: number; h: number } | null>(null)
@@ -211,6 +213,18 @@ export const ContractImage = React.forwardRef<
           visibility: view ? "visible" : "hidden",
         }}
       />
+      {overlay && natural && view && (
+        <svg
+          aria-hidden
+          width={natural.w}
+          height={natural.h}
+          viewBox={`0 0 ${natural.w} ${natural.h}`}
+          className="pointer-events-none absolute top-0 left-0 origin-top-left overflow-visible"
+          style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.s})` }}
+        >
+          {overlay}
+        </svg>
+      )}
     </div>
   )
 })

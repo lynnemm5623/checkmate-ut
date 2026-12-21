@@ -79,7 +79,7 @@ export function ResultScreen() {
         </Button>
       </BottomBar>
 
-      <ContractViewer open={viewer} onOpenChange={setViewer} url={state.attachment?.url ?? ""} />
+      <ContractViewer open={viewer} onOpenChange={setViewer} url={state.attachment?.url ?? ""} highlightExtracted />
 
       <Sheet open={warn} onOpenChange={setWarn}>
         <SheetContent container={frame}>
