@@ -59,6 +59,25 @@
   --color-attention-foreground: var(--attention-foreground);
 }
 
+/* 추출 로딩 화면 스캔 라인: 라인(요소 아래쪽 끝)이 이미지 위 끝에서 아래 끝까지 이동 */
+@keyframes scan-move {
+  from {
+    top: -40%;
+  }
+  to {
+    top: 60%;
+  }
+}
+.scan-line {
+  animation: scan-move 2.2s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .scan-line {
+    animation: none;
+    top: 10%;
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

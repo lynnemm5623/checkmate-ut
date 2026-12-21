@@ -1,14 +1,12 @@
 import * as React from "react"
-import { Check, FileText, FolderOpen, ImageIcon, Loader2, RefreshCw, Trash2, Upload } from "lucide-react"
+import { FileText, FolderOpen, ImageIcon, RefreshCw, Trash2, Upload } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Progress } from "@/components/ui/progress"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { AppBar, Body, BottomBar, FrameContext } from "@/components/shell"
+import { ScanLoading } from "@/components/scan-loading"
 import { useStore } from "@/store"
 import { SAMPLE_CONTRACT_NAME, SAMPLE_CONTRACT_URL } from "@/contract"
 import { cn } from "@/lib/utils"
-
-const STEPS = ["계약서 문서 분석 중", "근로조건 정보 추출 중", "추출한 정보 검증 중"]
 
 export function AttachScreen() {
   const { state, back, attach, removeAttachment, finishExtraction } = useStore()
@@ -134,22 +132,7 @@ export function AttachScreen() {
         </SheetContent>
       </Sheet>
 
-      {loading && (
-        <div className="absolute inset-0 z-50 flex flex-col items-center justify-center bg-background/95 px-10 text-center">
-          <Loader2 className="size-10 animate-spin" />
-          <p className="mt-6 text-lg font-bold">근로계약서를 분석하고 있어요</p>
-          <p className="mt-1 text-sm text-muted-foreground">잠시만 기다려 주세요.</p>
-          <Progress value={((step + 1) / STEPS.length) * 100} className="mt-8" />
-          <ul className="mt-6 w-full space-y-3 text-left text-sm">
-            {STEPS.map((s, i) => (
-              <li key={s} className={cn("flex items-center gap-2", i > step && "text-muted-foreground")}>
-                {i < step ? <Check className="size-4" /> : i === step ? <Loader2 className="size-4 animate-spin" /> : <span className="size-4" />}
-                {s}
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
+      {loading && a && <ScanLoading url={a.url} isPdf={isPdf} step={step} />}
     </>
   )
 }
