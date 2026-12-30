@@ -1,4 +1,4 @@
-import { CalendarDays, ChevronRight, ClipboardList, Clock, FileText, Home, User, Wallet, type LucideIcon } from "lucide-react"
+import { CalendarDays, ChevronRight, ClipboardCheck, ClipboardList, Clock, FileText, Home, User, Wallet, type LucideIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Body } from "@/components/shell"
@@ -20,7 +20,7 @@ function LinkCard({
   icon: LucideIcon
   title: string
   disabled: boolean
-  onClick: () => void
+  onClick?: () => void
   children: React.ReactNode
 }) {
   return (
@@ -113,6 +113,13 @@ export function HomeScreen() {
         <LinkCard icon={CalendarDays} title="근무 일정" disabled={!registered} onClick={unavailable}>
           <p className="text-sm leading-relaxed text-muted-foreground">
             {registered ? `매주 ${formatValue("days", c)} · ${formatValue("hours", c)}` : "근로조건을 등록하면 일정을 관리할 수 있어요."}
+          </p>
+        </LinkCard>
+
+        {/* 급여 사전점검은 MVP1 범위 밖이라 등록 후에도 설명만 바뀌고 이동하지 않는다 */}
+        <LinkCard icon={ClipboardCheck} title="급여 사전점검" disabled>
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            {registered ? "등록된 근로조건을 점검해요." : "근로조건을 등록하면 점검할 수 있어요."}
           </p>
         </LinkCard>
       </Body>
