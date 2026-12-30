@@ -1,48 +1,79 @@
-import { CalendarDays, ChevronRight, ClipboardList, Home, User, Wallet, Clock, FileText } from "lucide-react"
+import { CalendarDays, ChevronRight, ClipboardList, Clock, FileText, Home, User, Wallet, type LucideIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Body } from "@/components/shell"
 import { useStore } from "@/store"
-import { expectedPay, formatValue, hoursText, monthWorkDays, paidMinutes, won, worksToday } from "@/data"
+import { TODAY, WORKPLACE_NAME, expectedPay, formatValue, hoursText, monthWorkDays, paidMinutes, won, worksToday } from "@/data"
+import { cn } from "@/lib/utils"
+
+const MONTH = TODAY.getMonth() + 1
+const TODAY_TEXT = `${MONTH}월 ${TODAY.getDate()}일 (${"일월화수목금토"[TODAY.getDay()]})`
+
+// 요약 + 상세 이동 카드. 카드 전체가 눌리고 우측 화살표로 이동을 알린다. disabled면 화살표를 숨기고 눌러도 반응하지 않는다 (제목·아이콘 색은 유지)
+function LinkCard({
+  icon: Icon,
+  title,
+  disabled,
+  onClick,
+  children,
+}: {
+  icon: LucideIcon
+  title: string
+  disabled: boolean
+  onClick: () => void
+  children: React.ReactNode
+}) {
+  return (
+    <Card aria-disabled={disabled || undefined} className={cn("relative", !disabled && "transition-colors active:bg-muted")}>
+      <CardHeader className="flex-row items-center justify-between">
+        <CardTitle className="flex items-center gap-2 text-base">
+          <Icon className="size-4" /> {title}
+        </CardTitle>
+        {!disabled && (
+          <button
+            type="button"
+            aria-label={`${title} 자세히 보기`}
+            onClick={onClick}
+            className="outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-2 focus-visible:after:ring-ring"
+          >
+            <ChevronRight className="size-4 text-muted-foreground" />
+          </button>
+        )}
+      </CardHeader>
+      <CardContent>{children}</CardContent>
+    </Card>
+  )
+}
 
 export function HomeScreen() {
   const { state, go, toast } = useStore()
   const c = state.values
-  const now = new Date()
-  const month = now.getMonth() + 1
-  const today = `${month}월 ${now.getDate()}일 (${"일월화수목금토"[now.getDay()]})`
+  const registered = state.registered
+  const unavailable = () => toast("이번 테스트에서는 사용할 수 없는 메뉴예요.")
 
   return (
     <>
-      <header className="flex h-14 shrink-0 items-center px-5">
+      <header className="flex h-14 shrink-0 items-center justify-between px-5">
         <span className="text-xl font-extrabold tracking-tight">CHECKMATE</span>
+        {registered && (
+          <span className="text-xs text-muted-foreground">
+            {WORKPLACE_NAME} · 시급 {formatValue("wage", c)}
+          </span>
+        )}
       </header>
       <Body className="space-y-4 bg-neutral-50 pt-2">
-        {!state.registered ? (
-          <Card className="gap-4">
+        {!registered && (
+          <Card>
             <CardHeader>
-              <div className="mb-2 flex size-10 items-center justify-center rounded-full bg-muted">
-                <FileText className="size-5" />
-              </div>
-              <CardTitle className="text-lg leading-snug">아직 근로조건이 등록되지 않았어요</CardTitle>
-              <p className="text-sm leading-relaxed text-muted-foreground">
-                근로조건을 등록하면 근무 일정과 예상 급여를 자동으로 계산해 드려요.
-              </p>
+              <CardTitle className="flex items-center gap-2 text-base">
+                <FileText className="size-4" /> 근로조건을 등록해 주세요
+              </CardTitle>
             </CardHeader>
             <CardContent>
+              <p className="mb-4 text-sm leading-relaxed text-muted-foreground">근무 일정과 예상 급여를 자동으로 계산해 드려요.</p>
               <Button size="lg" className="w-full" onClick={() => go("method")}>
                 근로조건 등록하기
               </Button>
-            </CardContent>
-          </Card>
-        ) : (
-          <Card className="gap-3">
-            <CardHeader className="flex-row items-center justify-between">
-              <CardTitle>내 근로조건</CardTitle>
-              <span className="text-xs text-muted-foreground">카페 소소한하루</span>
-            </CardHeader>
-            <CardContent className="text-sm text-muted-foreground">
-              시급 {formatValue("wage", c)} · {formatValue("days", c)} · {formatValue("hours", c)}
             </CardContent>
           </Card>
         )}
@@ -50,54 +81,40 @@ export function HomeScreen() {
         <Card>
           <CardHeader className="flex-row items-center justify-between">
             <CardTitle className="flex items-center gap-2 text-base">
-              <Wallet className="size-4" /> {month}월 예상 급여
+              <Clock className="size-4" /> 오늘의 근무
             </CardTitle>
-            <ChevronRight className="size-4 text-muted-foreground" />
+            <span className="text-sm text-muted-foreground">{TODAY_TEXT}</span>
           </CardHeader>
           <CardContent>
-            {state.registered ? (
-              <>
-                <p className="text-3xl font-bold tracking-tight">{won(expectedPay(c, now))}</p>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  근무 {monthWorkDays(c, now)}일 · 하루 {hoursText(paidMinutes(c))} 기준
+            {registered && worksToday(c) ? (
+              <div className="rounded-lg bg-muted p-4">
+                <p className="font-semibold tabular-nums">{formatValue("hours", c)}</p>
+                <p className="mt-0.5 text-sm text-muted-foreground">
+                  휴게 {formatValue("breakTime", c)} · {WORKPLACE_NAME}
                 </p>
-              </>
+              </div>
             ) : (
-              <>
-                <p className="text-3xl font-bold tracking-tight text-neutral-300">- 원</p>
-                <p className="mt-1 text-sm text-muted-foreground">근로조건을 등록하면 표시돼요.</p>
-              </>
+              <div className="rounded-lg border border-dashed p-4 text-center text-sm text-muted-foreground">
+                {registered ? "오늘은 근무가 없는 날이에요." : "등록된 근무 일정이 없어요."}
+              </div>
             )}
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader className="flex-row items-center justify-between">
-            <CardTitle className="flex items-center gap-2 text-base">
-              <CalendarDays className="size-4" /> 오늘의 근무
-            </CardTitle>
-            <span className="text-sm text-muted-foreground">{today}</span>
-          </CardHeader>
-          <CardContent>
-            {!state.registered ? (
-              <div className="rounded-lg border border-dashed p-4 text-center text-sm text-muted-foreground">
-                등록된 근무 일정이 없어요.
-              </div>
-            ) : worksToday(c, now) ? (
-              <div className="flex items-center gap-3 rounded-lg bg-muted p-4">
-                <Clock className="size-5" />
-                <div>
-                  <p className="font-semibold">{formatValue("hours", c)}</p>
-                  <p className="text-sm text-muted-foreground">휴게 {formatValue("breakTime", c)} · 카페 소소한하루</p>
-                </div>
-              </div>
-            ) : (
-              <div className="rounded-lg bg-muted p-4 text-center text-sm text-muted-foreground">
-                오늘은 근무가 없는 날이에요.
-              </div>
-            )}
-          </CardContent>
-        </Card>
+        <LinkCard icon={Wallet} title={`${MONTH}월 예상 급여`} disabled={!registered} onClick={unavailable}>
+          <p className={cn("text-3xl font-bold tracking-tight", !registered && "text-neutral-300")}>
+            {registered ? won(expectedPay(c)) : "- 원"}
+          </p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {registered ? `근무 ${monthWorkDays(c)}일 · 하루 ${hoursText(paidMinutes(c))} 기준` : "근로조건을 등록하면 표시돼요."}
+          </p>
+        </LinkCard>
+
+        <LinkCard icon={CalendarDays} title="근무 일정" disabled={!registered} onClick={unavailable}>
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            {registered ? `매주 ${formatValue("days", c)} · ${formatValue("hours", c)}` : "근로조건을 등록하면 일정을 관리할 수 있어요."}
+          </p>
+        </LinkCard>
       </Body>
 
       <nav className="grid shrink-0 grid-cols-4 border-t bg-background pb-5 pt-2">
@@ -109,7 +126,7 @@ export function HomeScreen() {
         ].map(({ icon: Icon, label, active }) => (
           <button
             key={label}
-            onClick={() => !active && toast("이번 테스트에서는 사용할 수 없는 메뉴예요.")}
+            onClick={() => !active && unavailable()}
             className={`flex h-12 flex-col items-center justify-center gap-1 text-[11px] ${active ? "font-semibold text-foreground" : "text-muted-foreground"}`}
           >
             <Icon className="size-5" />

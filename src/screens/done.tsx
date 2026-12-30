@@ -3,12 +3,12 @@ import { Button } from "@/components/ui/button"
 import { Body, BottomBar } from "@/components/shell"
 import { Separator } from "@/components/ui/separator"
 import { useStore } from "@/store"
-import { FIELD_LABEL, FIELD_ORDER, expectedPay, formatValue, monthWorkDays, won } from "@/data"
+import { FIELD_LABEL, FIELD_ORDER, TODAY, expectedPay, formatValue, monthWorkDays, won } from "@/data"
 
 export function DoneScreen() {
   const { state, goHome } = useStore()
   const c = state.values
-  const month = new Date().getMonth() + 1
+  const month = TODAY.getMonth() + 1
   return (
     <>
       <div className="h-14 shrink-0" />

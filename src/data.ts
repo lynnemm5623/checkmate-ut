@@ -25,6 +25,12 @@ export const FIELD_LABEL: Record<FieldKey, string> = {
 
 export const WEEKDAYS = ["월", "화", "수", "목", "금", "토", "일"]
 
+// 테스트 기준 날짜 고정 (월요일, 근무일). 참가자마다 같은 화면을 보도록 실제 날짜를 쓰지 않는다
+export const TODAY = new Date(2026, 11, 21)
+
+// 계약서에 적힌 근무지 (홈 화면 표시용)
+export const WORKPLACE_NAME = "카페 소소한하루"
+
 // 더미 OCR 결과. 근무시간 종료 시각을 일부러 계약서(23:00)와 다르게 넣었다.
 export const EXTRACTED: Conditions = {
   wage: "10320",
@@ -137,7 +143,7 @@ export function validate(key: FieldKey, c: Conditions): string | null {
 // 이번 달 근무 일수 / 오늘 근무 여부 (정기 근무표 연동 더미 계산)
 const DAY_INDEX: Record<string, number> = { 일: 0, 월: 1, 화: 2, 수: 3, 목: 4, 금: 5, 토: 6 }
 
-export function monthWorkDays(c: Conditions, now = new Date()) {
+export function monthWorkDays(c: Conditions, now = TODAY) {
   const y = now.getFullYear()
   const m = now.getMonth()
   const last = new Date(y, m + 1, 0).getDate()
@@ -147,11 +153,11 @@ export function monthWorkDays(c: Conditions, now = new Date()) {
   return n
 }
 
-export function expectedPay(c: Conditions, now = new Date()) {
+export function expectedPay(c: Conditions, now = TODAY) {
   return Math.round((monthWorkDays(c, now) * paidMinutes(c) * Number(c.wage || 0)) / 60)
 }
 
-export function worksToday(c: Conditions, now = new Date()) {
+export function worksToday(c: Conditions, now = TODAY) {
   const name = Object.keys(DAY_INDEX).find((k) => DAY_INDEX[k] === now.getDay())!
   return c.days.includes(name)
 }

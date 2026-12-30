@@ -59,6 +59,14 @@
   --color-attention-foreground: var(--attention-foreground);
 }
 
+/* 모든 화면에서 스크롤바를 숨긴다. 스크롤 기능은 그대로 동작한다 */
+* {
+  scrollbar-width: none;
+}
+*::-webkit-scrollbar {
+  display: none;
+}
+
 /* 추출 로딩 화면 스캔 라인: 라인(요소 아래쪽 끝)이 이미지 위 끝에서 아래 끝까지 이동 */
 @keyframes scan-move {
   from {
