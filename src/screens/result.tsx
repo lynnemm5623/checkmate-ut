@@ -1,12 +1,12 @@
 import * as React from "react"
-import { AlertCircle, FileSearch, ScanText } from "lucide-react"
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import { AlertCircle, ChevronRight, FileSearch } from "lucide-react"
+import { Alert, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
 import { AppBar, Body, BottomBar, FrameContext, StatusBadge } from "@/components/shell"
 import { ContractViewer } from "@/components/contract-viewer"
 import { useStore } from "@/store"
-import { CHECK_REASON, FIELD_LABEL, FIELD_ORDER, formatValue } from "@/data"
+import { FIELD_LABEL, FIELD_ORDER, formatValue } from "@/data"
 import { cn } from "@/lib/utils"
 
 export function ResultScreen() {
@@ -22,51 +22,46 @@ export function ResultScreen() {
     <>
       <AppBar title="근로조건 확인" onBack={back} />
       <Body className="pt-2">
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <ScanText className="size-4" /> 자동 추출 · 검증 완료
-        </div>
-        <h2 className="mt-2 text-xl leading-snug font-bold">계약서에서 근로조건을 찾았어요</h2>
-        <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-          자동으로 추출한 정보가 계약서와 같은지 검토해 주세요. 다른 부분은 수정할 수 있어요.
-        </p>
+        <h2 className="text-xl leading-snug font-bold">근로조건을 확인해 주세요</h2>
+        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">계약서 원본과 다른 내용은 수정해 주세요.</p>
 
         {pending.length > 0 ? (
-          <Alert variant="attention" className="mt-5">
+          <Alert variant="attention" className="mt-4 py-2.5">
             <AlertCircle />
-            <AlertTitle>확인이 필요한 항목이 {pending.length}개 있어요</AlertTitle>
-            <AlertDescription>계약서 원본과 비교해서 정확한지 확인해 주세요.</AlertDescription>
+            <AlertTitle>확인이 필요한 항목이 {pending.length}개 있어요.</AlertTitle>
           </Alert>
         ) : (
-          <Alert variant="muted" className="mt-5">
-            <AlertTitle>확인이 필요한 항목을 모두 검토했어요</AlertTitle>
+          <Alert variant="muted" className="mt-4 py-2.5">
+            <AlertTitle>확인이 필요한 항목을 모두 검토했어요.</AlertTitle>
           </Alert>
         )}
 
-        <Button variant="outline" className="mt-4 h-11 w-full" onClick={() => setViewer(true)}>
+        <Button variant="outline" className="mt-3 h-11 w-full" onClick={() => setViewer(true)}>
           <FileSearch /> 계약서 원본 확인
         </Button>
 
-        <ul className="mt-5 divide-y rounded-xl border">
+        {/* 강조(배경색·배지)는 확인 필요 항목에만 쓴다. 불확실한 이유는 항목 수정 화면에서 안내한다 */}
+        <ul className="mt-4 divide-y rounded-xl border">
           {FIELD_ORDER.map((k) => {
-            const s = state.status[k]
-            const check = s === "check"
+            const check = state.status[k] === "check"
             return (
-              <li key={k} className={cn("flex items-start gap-3 p-4", check && "bg-attention-soft/60 first:rounded-t-xl last:rounded-b-xl")}>
+              <li key={k} className={cn("flex items-center gap-3 px-4 py-3.5", check && "bg-attention-soft/60 first:rounded-t-xl last:rounded-b-xl")}>
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
+                  <div className="flex h-5.5 items-center gap-2">
                     <span className="text-sm text-muted-foreground">{FIELD_LABEL[k]}</span>
-                    <StatusBadge status={s} />
+                    {check && <StatusBadge status="check" />}
                   </div>
-                  <p className="mt-1 text-base font-semibold">{formatValue(k, state.values)}</p>
-                  {check && CHECK_REASON[k] && (
-                    <p className="mt-1.5 flex gap-1 text-xs leading-relaxed text-attention-foreground">
-                      <AlertCircle className="mt-px size-3.5 shrink-0" />
-                      {CHECK_REASON[k]}
-                    </p>
-                  )}
+                  <p className="mt-0.5 text-base font-semibold">{formatValue(k, state.values)}</p>
                 </div>
-                <Button variant="outline" size="sm" className="h-9 shrink-0" onClick={() => startEdit(k)}>
+                {/* 보이는 크기는 작게, 터치 영역은 44px 이상 */}
+                <Button
+                  variant="ghost"
+                  aria-label={`${FIELD_LABEL[k]} 수정`}
+                  className="-mr-2 h-11 min-w-11 shrink-0 gap-0.5 px-2 has-[>svg]:px-2"
+                  onClick={() => startEdit(k)}
+                >
                   수정
+                  <ChevronRight className="text-muted-foreground" />
                 </Button>
               </li>
             )

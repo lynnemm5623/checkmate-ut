@@ -8,13 +8,13 @@ export function MethodScreen() {
     {
       icon: Camera,
       title: "계약서 첨부하기",
-      desc: "근로계약서 사진이나 파일을 올리면 시급, 근무 요일, 근무시간 등을 자동으로 채워 드려요.",
+      desc: "사진·파일에서 근로조건 자동 추출",
       onClick: () => go("attach"),
     },
     {
       icon: PencilLine,
       title: "직접 입력하기",
-      desc: "계약서가 없다면 근로조건을 하나씩 직접 입력할 수 있어요.",
+      desc: "시급, 근무시간 등 직접 설정",
       onClick: () => toast("이번 테스트에서는 계약서 첨부하기만 사용할 수 있어요."),
     },
   ]
@@ -23,12 +23,9 @@ export function MethodScreen() {
       <AppBar title="근로조건 등록" onBack={back} />
       <Body className="pt-4">
         <h2 className="text-2xl leading-snug font-bold">
-          근로조건을
-          <br />
           어떻게 등록할까요?
         </h2>
-        <p className="mt-2 text-sm text-muted-foreground">등록 방식을 선택해 주세요.</p>
-        <div className="mt-8 space-y-3">
+        <div className="mt-6 space-y-3">
           {options.map(({ icon: Icon, title, desc, onClick }) => (
             <button
               key={title}
