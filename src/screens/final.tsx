@@ -19,7 +19,7 @@ export function FinalScreen() {
           {FIELD_ORDER.map((k) => {
             const check = state.status[k] === "check"
             return (
-              <li key={k} className={cn("flex items-center gap-3 p-4", check && "bg-attention-soft/60 first:rounded-t-xl last:rounded-b-xl")}>
+              <li key={k} className={cn("status-colors flex items-center gap-3 p-4", check && "bg-attention-soft/60 first:rounded-t-xl last:rounded-b-xl")}>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
                     <span className="text-sm text-muted-foreground">{FIELD_LABEL[k]}</span>

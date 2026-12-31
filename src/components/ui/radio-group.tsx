@@ -12,12 +12,12 @@ function RadioGroupItem({ className, ...props }: React.ComponentProps<typeof Rad
     <RadioGroupPrimitive.Item
       data-slot="radio-group-item"
       className={cn(
-        "border-input text-primary aspect-square size-5 shrink-0 rounded-full border shadow-xs outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50",
+        "border-input text-primary aspect-square size-5 shrink-0 rounded-full border shadow-xs transition-[color,border-color,box-shadow] duration-fast ease-standard outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50",
         className
       )}
       {...props}
     >
-      <RadioGroupPrimitive.Indicator className="relative flex items-center justify-center">
+      <RadioGroupPrimitive.Indicator forceMount className="transition-opacity duration-fast ease-standard data-[state=unchecked]:opacity-0 relative flex items-center justify-center">
         <CircleIcon className="fill-primary absolute top-1/2 left-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2" />
       </RadioGroupPrimitive.Indicator>
     </RadioGroupPrimitive.Item>

@@ -13,7 +13,7 @@ function ToggleGroupItem({ className, ...props }: React.ComponentProps<typeof To
     <ToggleGroupPrimitive.Item
       data-slot="toggle-group-item"
       className={cn(
-        "inline-flex h-11 flex-1 items-center justify-center rounded-md border bg-background text-sm font-medium shadow-xs transition-colors outline-none",
+        "inline-flex h-11 flex-1 items-center justify-center rounded-md border bg-background text-sm font-medium shadow-xs transition-colors duration-fast ease-standard outline-none",
         "hover:bg-muted focus-visible:ring-ring/50 focus-visible:ring-[3px]",
         "data-[state=on]:bg-primary data-[state=on]:text-primary-foreground data-[state=on]:border-primary",
         className

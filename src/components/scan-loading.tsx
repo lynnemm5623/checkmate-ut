@@ -17,7 +17,7 @@ const CORNERS = [
 
 export function ScanLoading({ url, isPdf, step }: { url: string; isPdf?: boolean; step: number }) {
   return (
-    <div className="absolute inset-x-0 top-11 bottom-0 z-50 flex flex-col items-center justify-center bg-background px-8 text-center">
+    <div className="absolute inset-0 z-50 flex flex-col items-center justify-center bg-background px-8 text-center">
       {/* 이미지 스캔 영역 */}
       <div className="relative p-3">
         {CORNERS.map((c) => (

@@ -115,6 +115,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   return <Ctx.Provider value={store}>{children}</Ctx.Provider>
 }
 
+// 퇴장 중인 화면은 나가기 직전 상태로 고정한다 (전환 중에 내용이 바뀌거나 editing이 비는 것을 막는다)
+export function FreezeStore({ frozen, children }: { frozen: boolean; children: React.ReactNode }) {
+  const store = useStore()
+  const last = React.useRef(store)
+  if (!frozen) last.current = store
+  return <Ctx.Provider value={last.current}>{children}</Ctx.Provider>
+}
+
 export function useStore() {
   const s = React.useContext(Ctx)
   if (!s) throw new Error("StoreProvider 필요")

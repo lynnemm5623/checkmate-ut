@@ -1,5 +1,6 @@
 import * as React from "react"
 import { AlertCircle, ChevronDown, Maximize2 } from "lucide-react"
+import { AnimatePresence, motion, useReducedMotion } from "motion/react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -13,6 +14,7 @@ import { CONTRACT_REGIONS, SAMPLE_CONTRACT_URL } from "@/contract"
 import { useStore } from "@/store"
 import { TimeButton } from "@/components/time-sheet"
 import { BREAK_OPTIONS, CHECK_REASON, FIELD_LABEL, PAYDAY_OPTIONS, WEEKDAYS, validate, type Conditions, type FieldKey } from "@/data"
+import { durationMs, easing } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 
 const HINT: Record<FieldKey, string> = {
@@ -30,6 +32,7 @@ export function EditScreen() {
   const [touched, setTouched] = React.useState(false)
   const [open, setOpen] = React.useState(true)
   const [viewer, setViewer] = React.useState(false)
+  const reduced = useReducedMotion()
   const error = validate(key, draft)
   const showError = touched && error
   const update = (patch: Partial<Conditions>) => {
@@ -57,22 +60,32 @@ export function EditScreen() {
             className="flex h-12 w-full items-center justify-between px-4 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-xl"
           >
             계약서 원본
-            <ChevronDown className={cn("size-4 transition-transform", open && "rotate-180")} />
+            <ChevronDown className={cn("size-4 transition-transform duration-normal ease-standard motion-reduce:transition-none", open && "rotate-180")} />
           </button>
-          {open && (
-            <div className="px-3 pb-3">
-              {/* 수정하려는 항목이 기재된 위치를 처음부터 확대해서 보여 준다 (더미 계약서일 때) */}
-              <ContractImage
-                src={state.attachment?.url ?? ""}
-                alt="근로계약서 원본"
-                focus={state.attachment?.url === SAMPLE_CONTRACT_URL ? CONTRACT_REGIONS[key] : null}
-                className="h-56 rounded-lg"
-              />
-              <Button variant="ghost" size="sm" className="mt-2 w-full" onClick={() => setViewer(true)}>
-                <Maximize2 /> 크게 보기
-              </Button>
-            </div>
-          )}
+          <AnimatePresence initial={false}>
+            {open && (
+              <motion.div
+                className="overflow-hidden"
+                initial={{ height: reduced ? "auto" : 0, opacity: 0 }}
+                animate={{ height: "auto", opacity: 1 }}
+                exit={{ height: reduced ? "auto" : 0, opacity: 0 }}
+                transition={{ duration: durationMs("normal") / 1000, ease: easing("standard") }}
+              >
+                <div className="px-3 pb-3">
+                  {/* 수정하려는 항목이 기재된 위치를 처음부터 확대해서 보여 준다 (더미 계약서일 때) */}
+                  <ContractImage
+                    src={state.attachment?.url ?? ""}
+                    alt="근로계약서 원본"
+                    focus={state.attachment?.url === SAMPLE_CONTRACT_URL ? CONTRACT_REGIONS[key] : null}
+                    className="h-56 rounded-lg"
+                  />
+                  <Button variant="ghost" size="sm" className="mt-2 w-full" onClick={() => setViewer(true)}>
+                    <Maximize2 /> 크게 보기
+                  </Button>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </section>
 
         <div className="mt-6 flex items-center gap-2">
@@ -168,12 +181,23 @@ function FieldInput({
             ))}
           </div>
           <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              className="size-4 accent-neutral-900"
-              checked={draft.hours.overnight}
-              onChange={(e) => update({ hours: { ...draft.hours, overnight: e.target.checked } })}
-            />
+            <span className="relative flex size-4">
+              <input
+                type="checkbox"
+                className="size-4 accent-neutral-900"
+                checked={draft.hours.overnight}
+                onChange={(e) => update({ hours: { ...draft.hours, overnight: e.target.checked } })}
+              />
+              {/* 체크 표시 Fade: 기본 체크박스 모양을 유지하려고 빈 체크박스를 덮었다가 걷어낸다 (장식용) */}
+              <input
+                type="checkbox"
+                checked={false}
+                readOnly
+                aria-hidden
+                tabIndex={-1}
+                className={cn("pointer-events-none absolute inset-0 size-4 transition-opacity duration-fast ease-standard", draft.hours.overnight && "opacity-0")}
+              />
+            </span>
             자정을 넘겨 다음 날까지 근무해요
           </label>
         </div>
@@ -182,7 +206,7 @@ function FieldInput({
       return (
         <RadioGroup value={draft.breakTime} onValueChange={(v) => update({ breakTime: v })} aria-label="휴게시간">
           {BREAK_OPTIONS.map((o) => (
-            <Label key={o.value} htmlFor={`b${o.value}`} className="flex h-12 items-center gap-3 rounded-lg border px-4 font-normal has-[[data-state=checked]]:border-primary">
+            <Label key={o.value} htmlFor={`b${o.value}`} className="flex h-12 items-center gap-3 rounded-lg border px-4 font-normal transition-colors duration-fast ease-standard has-[[data-state=checked]]:border-primary">
               <RadioGroupItem id={`b${o.value}`} value={o.value} />
               {o.label}
             </Label>

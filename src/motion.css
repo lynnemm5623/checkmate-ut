@@ -1,0 +1,70 @@
+/*
+ * CHECKMATE 공통 모션 토큰 (MVP1~4 공용). 값은 이 파일에서만 관리한다.
+ * 키워드: 안정적인, 간결한, 자연스러운
+ *
+ * 클래스로 쓰기: duration-normal, ease-enter 등. tw-animate-css의 animate-in/out과 transition에 모두 적용된다.
+ * 스크립트에서 쓰기: src/lib/motion.ts의 durationMs("normal"), easing("enter")
+ */
+@theme static {
+  /* 지속 시간 */
+  --transition-duration-instant: 100ms; /* 버튼 터치 */
+  --transition-duration-fast: 150ms; /* 탭 전환, 선택 상태 변경, 입력 포커스 */
+  --transition-duration-normal: 250ms; /* 화면 전환, 바텀시트 종료, 아코디언 */
+  --transition-duration-slow: 300ms; /* 바텀시트 등장, 완료 피드백 */
+  --transition-duration-extended: 400ms; /* 주요 상태 변화 */
+
+  /* 구성 요소별 지속 시간 */
+  --transition-duration-dim-in: 200ms;
+  --transition-duration-dim-out: 150ms;
+  --transition-duration-dialog-in: 200ms;
+  --transition-duration-dialog-out: 150ms;
+  --transition-duration-status: 200ms; /* 확인 필요 → 확인 완료 */
+
+  /* 이징 */
+  --ease-enter: cubic-bezier(0, 0, 0.2, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* 버튼 터치: 누르는 동안만 0.98배. 줄어든 만큼 ::after로 넓혀 실제 터치 영역은 그대로 둔다 (버튼에 position이 있어야 한다) */
+@utility press {
+  transition-property: color, background-color, border-color, box-shadow, opacity, scale;
+  transition-duration: var(--transition-duration-instant);
+  transition-timing-function: var(--ease-standard);
+  &:active {
+    scale: 0.98;
+  }
+  &:active::after {
+    content: "";
+    position: absolute;
+    inset: -1.5%;
+  }
+}
+
+/* 확인 상태 색 전환: 수정 화면이 밀려난 뒤에 보이도록 화면 전환 시간만큼 기다린다 (데이터는 즉시 반영) */
+@utility status-colors {
+  transition-property: color, background-color, border-color;
+  transition-duration: var(--transition-duration-status);
+  transition-timing-function: var(--ease-standard);
+  transition-delay: var(--transition-duration-normal);
+}
+
+/* 모션 감소 설정: 이동과 확대·축소를 없애고 짧은 Fade만 남긴다 */
+@media (prefers-reduced-motion: reduce) {
+  .animate-in,
+  .animate-out,
+  [data-slot="sheet-content"] {
+    --tw-enter-translate-x: 0 !important;
+    --tw-enter-translate-y: 0 !important;
+    --tw-enter-scale: 1 !important;
+    --tw-enter-opacity: 0 !important;
+    --tw-exit-translate-x: 0 !important;
+    --tw-exit-translate-y: 0 !important;
+    --tw-exit-scale: 1 !important;
+    --tw-exit-opacity: 0 !important;
+    --tw-duration: var(--transition-duration-fast) !important;
+  }
+  .press:active {
+    scale: none;
+  }
+}

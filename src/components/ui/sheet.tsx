@@ -16,17 +16,17 @@ function SheetContent({
 }: React.ComponentProps<typeof SheetPrimitive.Content> & { container?: HTMLElement | null }) {
   return (
     <SheetPrimitive.Portal container={container ?? undefined}>
-      <SheetPrimitive.Overlay className="data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 absolute inset-0 z-50 bg-black/50" />
+      <SheetPrimitive.Overlay className="data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:fill-mode-forwards data-[state=open]:duration-dim-in data-[state=closed]:duration-dim-out data-[state=open]:ease-enter data-[state=closed]:ease-exit absolute inset-0 z-50 bg-black/50" />
       <SheetPrimitive.Content
         data-slot="sheet-content"
         className={cn(
-          "bg-background data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom absolute inset-x-0 bottom-0 z-50 flex max-h-[88%] flex-col rounded-t-2xl border-t shadow-lg duration-300",
+          "bg-background data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom absolute inset-x-0 bottom-0 z-50 flex max-h-[88%] flex-col rounded-t-2xl border-t shadow-lg data-[state=closed]:fill-mode-forwards data-[state=open]:duration-slow data-[state=closed]:duration-normal data-[state=open]:ease-enter data-[state=closed]:ease-exit",
           className
         )}
         {...props}
       >
         {children}
-        <SheetPrimitive.Close className="absolute top-4 right-4 rounded-sm p-1 opacity-70 hover:opacity-100 focus-visible:ring-2 focus-visible:ring-ring outline-none">
+        <SheetPrimitive.Close className="press absolute top-4 right-4 rounded-sm p-1 opacity-70 hover:opacity-100 focus-visible:ring-2 focus-visible:ring-ring outline-none">
           <XIcon className="size-5" />
           <span className="sr-only">닫기</span>
         </SheetPrimitive.Close>

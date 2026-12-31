@@ -6,6 +6,7 @@ import { AppBar, Body, BottomBar, FrameContext } from "@/components/shell"
 import { ScanLoading } from "@/components/scan-loading"
 import { useStore } from "@/store"
 import { SAMPLE_CONTRACT_NAME, SAMPLE_CONTRACT_URL } from "@/contract"
+import { screenTransitionMs } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 
 export function AttachScreen() {
@@ -35,8 +36,9 @@ export function AttachScreen() {
     const t1 = window.setTimeout(() => setStep(1), 1100)
     const t2 = window.setTimeout(() => setStep(2), 2200)
     const t3 = window.setTimeout(() => {
-      setLoading(false)
       finishExtraction()
+      // 결과 화면이 Fade로 다 덮은 뒤에 로딩 화면을 치운다
+      timers.current = [window.setTimeout(() => setLoading(false), screenTransitionMs())]
     }, 3300)
     timers.current = [t1, t2, t3]
   }
@@ -57,7 +59,7 @@ export function AttachScreen() {
         {!a ? (
           <button
             onClick={() => setPicker(true)}
-            className="mt-6 flex h-72 w-full flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed bg-neutral-50 text-center transition-colors hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 outline-none"
+            className="mt-6 flex h-72 w-full flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed bg-neutral-50 text-center transition-colors duration-fast ease-standard hover:bg-muted active:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 outline-none"
           >
             <span className="flex size-12 items-center justify-center rounded-full bg-background shadow-xs">
               <Upload className="size-5" />

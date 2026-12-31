@@ -14,7 +14,7 @@ export function DoneScreen() {
       <div className="h-14 shrink-0" />
       <Body className="pt-4">
         <div className="flex flex-col items-center text-center">
-          <span className="flex size-16 items-center justify-center rounded-full bg-primary text-primary-foreground">
+          <span className="flex size-16 items-center justify-center rounded-full bg-primary text-primary-foreground animate-in fade-in-0 zoom-in-85 fill-mode-backwards duration-slow ease-enter [--tw-animation-delay:var(--transition-duration-normal)]">
             <Check className="size-8" strokeWidth={3} />
           </span>
           <h2 className="mt-5 text-2xl font-bold">근로조건 등록 완료</h2>

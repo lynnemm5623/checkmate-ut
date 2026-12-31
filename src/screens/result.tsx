@@ -1,5 +1,6 @@
 import * as React from "react"
 import { AlertCircle, ChevronRight, FileSearch } from "lucide-react"
+import { AnimatePresence, motion } from "motion/react"
 import { Alert, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet"
@@ -7,6 +8,7 @@ import { AppBar, Body, BottomBar, FrameContext, StatusBadge } from "@/components
 import { ContractViewer } from "@/components/contract-viewer"
 import { useStore } from "@/store"
 import { FIELD_LABEL, FIELD_ORDER, formatValue } from "@/data"
+import { durationMs, easing } from "@/lib/motion"
 import { cn } from "@/lib/utils"
 
 export function ResultScreen() {
@@ -26,12 +28,12 @@ export function ResultScreen() {
         <p className="mt-1 text-sm leading-relaxed text-muted-foreground">계약서 원본과 다른 내용은 수정해 주세요.</p>
 
         {pending.length > 0 ? (
-          <Alert variant="attention" className="mt-4 py-2.5">
+          <Alert variant="attention" className="status-colors mt-4 py-2.5">
             <AlertCircle />
             <AlertTitle>확인이 필요한 항목이 {pending.length}개 있어요.</AlertTitle>
           </Alert>
         ) : (
-          <Alert variant="muted" className="mt-4 py-2.5">
+          <Alert variant="muted" className="status-colors mt-4 py-2.5">
             <AlertTitle>확인이 필요한 항목을 모두 검토했어요.</AlertTitle>
           </Alert>
         )}
@@ -45,11 +47,21 @@ export function ResultScreen() {
           {FIELD_ORDER.map((k) => {
             const check = state.status[k] === "check"
             return (
-              <li key={k} className={cn("flex items-center gap-3 px-4 py-3.5", check && "bg-attention-soft/60 first:rounded-t-xl last:rounded-b-xl")}>
+              <li key={k} className={cn("status-colors flex items-center gap-3 px-4 py-3.5", check && "bg-attention-soft/60 first:rounded-t-xl last:rounded-b-xl")}>
                 <div className="min-w-0 flex-1">
                   <div className="flex h-5.5 items-center gap-2">
                     <span className="text-sm text-muted-foreground">{FIELD_LABEL[k]}</span>
-                    {check && <StatusBadge status="check" />}
+                    <AnimatePresence initial={false}>
+                      {check && (
+                        <motion.span
+                          key="badge"
+                          className="flex"
+                          exit={{ opacity: 0, transition: { duration: durationMs("status") / 1000, delay: durationMs("normal") / 1000, ease: easing("standard") } }}
+                        >
+                          <StatusBadge status="check" />
+                        </motion.span>
+                      )}
+                    </AnimatePresence>
                   </div>
                   <p className="mt-0.5 text-base font-semibold">{formatValue(k, state.values)}</p>
                 </div>

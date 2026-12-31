@@ -1,6 +1,8 @@
+import * as React from "react"
 import type { JSX } from "react"
 import { PhoneFrame, Toast } from "@/components/shell"
-import { StoreProvider, useStore, type Screen } from "@/store"
+import { ScreenStack } from "@/components/screen-stack"
+import { FreezeStore, StoreProvider, useStore, type Screen } from "@/store"
 import { HomeScreen } from "@/screens/home"
 import { MethodScreen } from "@/screens/method"
 import { AttachScreen } from "@/screens/attach"
@@ -20,14 +22,26 @@ const SCREENS: Record<Screen, () => JSX.Element> = {
 }
 
 function Router() {
-  const { screen, state, toastMsg } = useStore()
-  const Current = SCREENS[screen]
-  // key로 화면마다 새로 마운트 (수정 화면은 항목별로)
+  const { state, toastMsg } = useStore()
+  // 추출이 막 끝나 결과 화면으로 갈 때만 Fade, 나머지 이동은 Slide
+  const extracted = React.useRef(state.extractedFor)
+  const fade = extracted.current !== state.extractedFor
+  React.useEffect(() => {
+    extracted.current = state.extractedFor
+  }, [state.extractedFor])
   return (
     <>
-      <div key={screen + (state.editing ?? "") + state.stack.length} className="flex min-h-0 flex-1 flex-col animate-in fade-in-0 duration-200">
-        <Current />
-      </div>
+      <ScreenStack stack={state.stack} fade={fade}>
+        {(screen, leaving) => {
+          const Current = SCREENS[screen]
+          return (
+            <FreezeStore frozen={leaving}>
+              {/* 등록하면 홈 구성이 바뀌므로 홈을 새로 그려 맨 위부터 보여 준다 */}
+              <Current key={screen === "home" ? String(state.registered) : screen} />
+            </FreezeStore>
+          )
+        }}
+      </ScreenStack>
       <Toast msg={toastMsg} />
     </>
   )

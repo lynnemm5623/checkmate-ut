@@ -109,7 +109,7 @@ function Editor({ label, value, onConfirm }: { label: string; value: string; onC
         >
           <DateInput
             className={cn(
-              "flex h-14 w-full items-center justify-center rounded-md border border-input text-2xl font-semibold whitespace-nowrap shadow-xs transition-[color,box-shadow]",
+              "flex h-14 w-full items-center justify-center rounded-md border border-input text-2xl font-semibold whitespace-nowrap shadow-xs transition-[color,border-color,box-shadow] duration-fast ease-standard",
               "data-[focus-within]:border-ring data-[focus-within]:ring-[3px] data-[focus-within]:ring-ring/50",
               "data-[invalid]:border-destructive"
             )}
@@ -166,7 +166,7 @@ export function TimeButton({
         onClick={() => setOpen(true)}
         aria-label={`${label} ${value || "미입력"}`}
         className={cn(
-          "flex h-11 w-full items-center justify-between rounded-md border border-input bg-background px-3 text-base tabular-nums shadow-xs outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
+          "flex h-11 w-full items-center justify-between rounded-md border border-input bg-background px-3 text-base tabular-nums shadow-xs transition-[color,border-color,box-shadow] duration-fast ease-standard outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
           !value && "text-muted-foreground/70",
           invalid && "border-destructive"
         )}

@@ -24,7 +24,7 @@ function LinkCard({
   children: React.ReactNode
 }) {
   return (
-    <Card aria-disabled={disabled || undefined} className={cn("relative", !disabled && "transition-colors active:bg-muted")}>
+    <Card aria-disabled={disabled || undefined} className={cn("relative", !disabled && "transition-colors duration-fast ease-standard active:bg-muted")}>
       <CardHeader className="flex-row items-center justify-between">
         <CardTitle className="flex items-center gap-2 text-base">
           <Icon className="size-4" /> {title}

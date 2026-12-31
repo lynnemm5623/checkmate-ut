@@ -30,7 +30,7 @@ export function MethodScreen() {
             <button
               key={title}
               onClick={onClick}
-              className="flex w-full items-center gap-4 rounded-xl border bg-card p-5 text-left shadow-xs transition-colors hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 outline-none"
+              className="flex w-full items-center gap-4 rounded-xl border bg-card p-5 text-left shadow-xs transition-colors duration-fast ease-standard hover:bg-muted active:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50 outline-none"
             >
               <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-muted">
                 <Icon className="size-5" />

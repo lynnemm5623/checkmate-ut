@@ -16,7 +16,7 @@ function SelectTrigger({ className, children, ...props }: React.ComponentProps<t
     <SelectPrimitive.Trigger
       data-slot="select-trigger"
       className={cn(
-        "border-input data-[placeholder]:text-muted-foreground flex h-11 w-full items-center justify-between gap-2 rounded-md border bg-transparent px-3 text-base shadow-xs outline-none",
+        "border-input data-[placeholder]:text-muted-foreground flex h-11 w-full items-center justify-between gap-2 rounded-md border bg-transparent px-3 text-base shadow-xs transition-[color,border-color,box-shadow] duration-fast ease-standard outline-none",
         "focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:border-destructive",
         className
       )}
@@ -43,7 +43,7 @@ function SelectContent({
         data-slot="select-content"
         position={position}
         className={cn(
-          "bg-popover text-popover-foreground data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 relative z-50 max-h-64 min-w-[8rem] overflow-hidden rounded-md border shadow-md",
+          "bg-popover text-popover-foreground data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 duration-fast ease-standard relative z-50 max-h-64 min-w-[8rem] overflow-hidden rounded-md border shadow-md",
           position === "popper" && "w-[var(--radix-select-trigger-width)] translate-y-1",
           className
         )}
