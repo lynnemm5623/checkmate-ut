@@ -182,7 +182,8 @@ export function TimeButton({
           style={keyboard.inset ? { bottom: keyboard.inset, maxHeight: keyboard.height - 8 } : undefined}
           onOpenAutoFocus={(e) => {
             e.preventDefault()
-            ;(e.currentTarget as HTMLElement).focus()
+            // 시트가 아직 화면 아래에 있을 때라, 스크롤을 막지 않으면 브라우저가 화면 전체를 밀어 올려 등장 모션이 깨진다
+            ;(e.currentTarget as HTMLElement).focus({ preventScroll: true })
           }}
           className="outline-none"
         >
