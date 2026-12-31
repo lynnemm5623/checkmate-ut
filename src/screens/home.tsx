@@ -2,12 +2,22 @@ import { CalendarDays, ChevronRight, ClipboardCheck, ClipboardList, Clock, FileT
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Body } from "@/components/shell"
+import { Separator } from "@/components/ui/separator"
 import { useStore } from "@/store"
-import { TODAY, WORKPLACE_NAME, expectedPay, formatValue, hoursText, monthWorkDays, paidMinutes, won, worksToday } from "@/data"
+import { TODAY, WORKPLACE_NAME, expectedPay, formatValue, hoursText, monthWorkDays, paidMinutes, won, worksToday, type Conditions } from "@/data"
 import { cn } from "@/lib/utils"
 
 const MONTH = TODAY.getMonth() + 1
-const TODAY_TEXT = `${MONTH}월 ${TODAY.getDate()}일 (${"일월화수목금토"[TODAY.getDay()]})`
+const dateText = (d: Date) => `${d.getMonth() + 1}월 ${d.getDate()}일 (${"일월화수목금토"[d.getDay()]})`
+
+// 오늘 이후 가장 가까운 정기 근무일
+function nextWorkDate(c: Conditions) {
+  for (let i = 1; i <= 7; i++) {
+    const d = new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate() + i)
+    if (worksToday(c, d)) return d
+  }
+  return null
+}
 
 // 요약 + 상세 이동 카드. 카드 전체가 눌리고 우측 화살표로 이동을 알린다. disabled면 화살표를 숨기고 눌러도 반응하지 않는다 (제목·아이콘 색은 유지)
 function LinkCard({
@@ -49,6 +59,7 @@ export function HomeScreen() {
   const { state, go, toast } = useStore()
   const c = state.values
   const registered = state.registered
+  const next = registered && !worksToday(c) ? nextWorkDate(c) : null
   const unavailable = () => toast("이번 테스트에서는 사용할 수 없는 메뉴예요.")
 
   return (
@@ -78,17 +89,18 @@ export function HomeScreen() {
           </Card>
         )}
 
+        {/* 오늘의 근무 + 근무 일정. 미등록이면 안내가 겹치지 않게 근무 일정 영역을 숨긴다 */}
         <Card>
           <CardHeader className="flex-row items-center justify-between">
             <CardTitle className="flex items-center gap-2 text-base">
               <Clock className="size-4" /> 오늘의 근무
             </CardTitle>
-            <span className="text-sm text-muted-foreground">{TODAY_TEXT}</span>
+            <span className="text-sm text-muted-foreground">{dateText(TODAY)}</span>
           </CardHeader>
           <CardContent>
             {registered && worksToday(c) ? (
               <div className="rounded-lg bg-muted p-4">
-                <p className="font-semibold tabular-nums">{formatValue("hours", c)}</p>
+                <p className="text-xl font-bold tabular-nums">{formatValue("hours", c)}</p>
                 <p className="mt-0.5 text-sm text-muted-foreground">
                   휴게 {formatValue("breakTime", c)} · {WORKPLACE_NAME}
                 </p>
@@ -96,9 +108,41 @@ export function HomeScreen() {
             ) : (
               <div className="rounded-lg border border-dashed p-4 text-center text-sm text-muted-foreground">
                 {registered ? "오늘은 근무가 없는 날이에요." : "등록된 근무 일정이 없어요."}
+                {next && (
+                  <p className="mt-1 tabular-nums">
+                    다음 근무 {dateText(next)} {formatValue("hours", c)}
+                  </p>
+                )}
               </div>
             )}
           </CardContent>
+          {registered && (
+            <>
+              <div className="px-5">
+                <Separator />
+              </div>
+              {/* 누르는 영역이 구분선 아래부터 카드 끝까지 차도록 카드 간격만큼 넓힌다 */}
+              <section className="relative -mt-4 -mb-5 rounded-b-xl px-5 pt-4 pb-5 transition-colors duration-fast ease-standard active:bg-muted">
+                <div className="flex items-center justify-between">
+                  <h3 className="flex items-center gap-2 text-sm leading-none font-medium">
+                    <CalendarDays className="size-4" /> 근무 일정
+                  </h3>
+                  <button
+                    type="button"
+                    aria-label="근무 일정 자세히 보기"
+                    onClick={unavailable}
+                    className="outline-none after:absolute after:inset-0 after:rounded-b-xl focus-visible:after:ring-2 focus-visible:after:ring-ring"
+                  >
+                    <ChevronRight className="size-4 text-muted-foreground" />
+                  </button>
+                </div>
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                  매주 {formatValue("days", c)}
+                  <br />주 {hoursText(paidMinutes(c) * c.days.length)} (휴게시간 제외)
+                </p>
+              </section>
+            </>
+          )}
         </Card>
 
         <LinkCard icon={Wallet} title={`${MONTH}월 예상 급여`} disabled={!registered} onClick={unavailable}>
@@ -107,12 +151,6 @@ export function HomeScreen() {
           </p>
           <p className="mt-1 text-sm text-muted-foreground">
             {registered ? `근무 ${monthWorkDays(c)}일 · 하루 ${hoursText(paidMinutes(c))} 기준` : "근로조건을 등록하면 표시돼요."}
-          </p>
-        </LinkCard>
-
-        <LinkCard icon={CalendarDays} title="근무 일정" disabled={!registered} onClick={unavailable}>
-          <p className="text-sm leading-relaxed text-muted-foreground">
-            {registered ? `매주 ${formatValue("days", c)} · ${formatValue("hours", c)}` : "근로조건을 등록하면 일정을 관리할 수 있어요."}
           </p>
         </LinkCard>
 
