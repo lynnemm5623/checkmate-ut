@@ -11,7 +11,7 @@ import { ContractViewer } from "@/components/contract-viewer"
 import { ContractImage } from "@/components/contract-image"
 import { CONTRACT_REGIONS, SAMPLE_CONTRACT_URL } from "@/contract"
 import { useStore } from "@/store"
-import { TimeInput } from "@/components/time-input"
+import { TimeButton } from "@/components/time-sheet"
 import { BREAK_OPTIONS, CHECK_REASON, FIELD_LABEL, PAYDAY_OPTIONS, WEEKDAYS, validate, type Conditions, type FieldKey } from "@/data"
 import { cn } from "@/lib/utils"
 
@@ -158,7 +158,7 @@ function FieldInput({
             {(["start", "end"] as const).map((p, i) => (
               <React.Fragment key={p}>
                 {i === 1 && <span className="pb-3 text-muted-foreground">~</span>}
-                <TimeInput
+                <TimeButton
                   label={p === "start" ? "시작 시각" : "종료 시각"}
                   value={draft.hours[p]}
                   invalid={invalid}

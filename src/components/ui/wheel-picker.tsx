@@ -147,12 +147,16 @@ export default function WheelPicker({
 }: WheelPickerProps) {
   const [internal, setInternal] = useState(defaultValue);
   const value = valueProp ?? internal;
+  // 시·분 휠이 동시에 움직여도 서로의 값을 덮어쓰지 않도록 최신 값을 참조한다 (MVP2에서 추가)
+  const latest = useRef(value);
+  latest.current = value;
 
   const select = (columnId: string, optionValue: string) => {
-    if (value[columnId] === optionValue) {
+    if (latest.current[columnId] === optionValue) {
       return;
     }
-    const next = { ...value, [columnId]: optionValue };
+    const next = { ...latest.current, [columnId]: optionValue };
+    latest.current = next;
     if (valueProp === undefined) {
       setInternal(next);
     }
@@ -239,6 +243,8 @@ function WheelColumnView({
     const rounded = Math.round(p);
     if (rounded !== center) {
       setCenter(rounded);
+      // 휠이 멈추기 전에 확인을 눌러도 보이는 값이 저장되도록 바로 알린다 (MVP2에서 추가)
+      onSelect(optionAt(rounded).value);
       if (pointerType.current === "touch") {
         hapticTick();
       }
