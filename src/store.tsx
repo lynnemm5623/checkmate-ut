@@ -1,5 +1,5 @@
 import * as React from "react"
-import { EXTRACTED, INITIAL_STATUS, type Conditions, type FieldKey, type Status } from "@/data"
+import { EXTRACTED, INITIAL_STATUS, matchesContract, type Conditions, type FieldKey, type Status } from "@/data"
 
 export type Screen = "home" | "method" | "attach" | "result" | "edit" | "final" | "done"
 
@@ -109,7 +109,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           stack: s.stack.slice(0, -1),
         }
       }),
-    register: () => set((s) => ({ ...s, registered: true, stack: [...s.stack, "done"] })),
+    register: () => {
+      // Useberry UT 판별용 해시. Useberry는 화면이 바뀔 때 주소를 비교하므로 완료 화면을 그리기 전에 바꾼다 (뒤로 가기 기록은 늘리지 않는다)
+      history.replaceState(history.state, "", matchesContract(state.values) ? "#ut-done-correct" : "#ut-done-incorrect")
+      set((s) => ({ ...s, registered: true, stack: [...s.stack, "done"] }))
+    },
   }
 
   return <Ctx.Provider value={store}>{children}</Ctx.Provider>

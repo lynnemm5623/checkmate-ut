@@ -40,6 +40,25 @@ export const EXTRACTED: Conditions = {
   payday: "10",
 }
 
+// 계약서 원본 값 (src/contract.ts의 이미지와 같다). UT 성공 판별에만 쓰고 화면에는 보여 주지 않는다
+const CONTRACT_VALUES: Conditions = {
+  ...EXTRACTED,
+  hours: { start: "18:00", end: "23:00", overnight: false },
+}
+
+// 등록한 값이 계약서 원본과 모두 같은지. 입력 형식 차이(앞자리 0, 요일 선택 순서, 결과에 영향이 없는 자정 체크)는 무시한다
+export function matchesContract(c: Conditions) {
+  const t = CONTRACT_VALUES
+  return (
+    Number(c.wage) === Number(t.wage) &&
+    formatValue("days", c) === formatValue("days", t) &&
+    c.hours.start === t.hours.start &&
+    c.hours.end === t.hours.end &&
+    c.breakTime === t.breakTime &&
+    c.payday === t.payday
+  )
+}
+
 // 확인 필요 항목: 근무시간(실제 오류), 휴게시간(인식 불확실, 실제 값은 맞음)
 export const INITIAL_STATUS: Record<FieldKey, Status> = {
   wage: "extracted",
